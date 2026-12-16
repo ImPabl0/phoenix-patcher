@@ -1,0 +1,77 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Windows x86_64
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-
+
+      - name: Build release
+        run: cargo build --release --target x86_64-pc-windows-msvc
+
+      - name: Prepare artifact
+        run: |
+          mkdir dist
+          copy target\x86_64-pc-windows-msvc\release\phoenix-patcher.exe dist\phoenix-patcher.exe
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: phoenix-patcher-windows
+          path: dist/phoenix-patcher.exe
+
+  release:
+    name: Create Release
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: phoenix-patcher-windows
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Phoenix Patcher ${{ github.ref_name }}
+          body: |
+            ## Phoenix Patcher ${{ github.ref_name }}
+
+            ### Download
+            - **`phoenix-patcher.exe`** — standalone Windows x86_64 binary, no install needed
+
+            ### Usage
+            1. Close Discord completely
+            2. Run `phoenix-patcher.exe`
+            3. Click **Patch Discord**
+            4. Restart Discord
+          draft: false
+          prerelease: false
+          files: phoenix-patcher.exe
