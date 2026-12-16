@@ -39,9 +39,7 @@ The patch is minimal (3 bytes per function) and fully reversible via the built-i
 ## Screenshot
 
 <p align="center">
-  <picture>
-    <img src="https://github.com/user-attachments/assets/placeholder" width="420" alt="Phoenix Patcher UI">
-  </picture>
+  <img src="screenshot.png" width="420" alt="Phoenix Patcher UI">
 </p>
 
 > The app has a custom Discord-themed GUI built with [egui](https://github.com/emilk/egui) &mdash; no terminal needed.
